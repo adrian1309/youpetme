@@ -29,10 +29,10 @@ test.describe('US-IAM-001 — Terms of Service and Privacy Policy', () => {
         page.getByRole('link', { name: link }).click(),
       ]);
 
-      // Then the page opens in a new tab, marked as a draft, with the version the API records
+      // Then the page opens in a new tab, with the academic project note, with the version the API records
       await expect(legalPage).toHaveURL(path);
       await expect(legalPage.getByRole('heading', { level: 1, name: title })).toBeVisible();
-      await expect(legalPage.getByRole('note', { name: 'Borrador provisional' })).toBeVisible();
+      await expect(legalPage.getByRole('note', { name: 'Proyecto académico' })).toBeVisible();
       await expect(legalPage.getByText(`Versión vigente: ${API_ENV.TERMS_VERSION}`)).toBeVisible();
 
       // And the registration form keeps what they typed

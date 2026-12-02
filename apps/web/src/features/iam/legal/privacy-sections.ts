@@ -3,13 +3,12 @@ import type { LegalSection } from './LegalDocument';
 const S = 'legal.privacy.sections';
 
 /**
- * Provisional, academic Privacy Policy (SCRUM-47). It covers only what the platform does today
- * (registration); each statement comes from the cited document, and what no document decides
- * is shown as "[Pendiente de definir]". When this text changes, TERMS_VERSION on the API must
- * change with it (TS-IAM-001).
+ * Privacy Policy of the academic MVP (SCRUM-47, completed in SCRUM-49). When this text changes,
+ * TERMS_VERSION on the API must change with it (TS-IAM-001): the pages show the version the
+ * API returns, so the web keeps no copy of it.
  */
 export const PRIVACY_SECTIONS: LegalSection[] = [
-  // Not defined by any document.
+  // SCRUM-49 (controller and contact).
   { title: `${S}.controller.title`, blocks: [{ paragraph: `${S}.controller.p1` }] },
   // TS-IAM-001 (data model, confirmPassword never stored); Domain Model (User, UserProfile);
   // ADR-002 (Argon2id); ADR-011 (hasSeenWelcome).
@@ -29,7 +28,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
     ],
   },
-  // Domain Model — UserSession; ADR-002 (refresh token hashed, access token in memory).
+  // Domain Model — UserSession; ADR-002 (refresh token hashed, access token in memory, sliding
+  // expiry); SCRUM-54 (absolute limit).
   {
     title: `${S}.session.title`,
     blocks: [{ paragraph: `${S}.session.p1` }, { paragraph: `${S}.session.p2` }],
@@ -42,23 +42,46 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       { list: [`${S}.browser.cookie`, `${S}.browser.welcome`] },
     ],
   },
-  // TS-IAM-001 (purpose of registration).
+  // TS-IAM-001 (purpose of registration); adoption requests and Diango (SCRUM-49).
   {
     title: `${S}.purpose.title`,
-    blocks: [{ list: [`${S}.purpose.account`, `${S}.purpose.session`, `${S}.purpose.acceptance`] }],
+    blocks: [
+      {
+        list: [
+          `${S}.purpose.account`,
+          `${S}.purpose.session`,
+          `${S}.purpose.acceptance`,
+          `${S}.purpose.adoption`,
+          `${S}.purpose.diango`,
+        ],
+      },
+    ],
   },
-  // NFR — Privacy, Lawful basis ("consent"); pending legal validation.
+  // SCRUM-49: performance of a contract (GDPR art. 6.1.b), not consent.
   { title: `${S}.basis.title`, blocks: [{ paragraph: `${S}.basis.p1` }] },
   // NFR — Privacy, Data minimization.
   { title: `${S}.minimization.title`, blocks: [{ paragraph: `${S}.minimization.p1` }] },
-  // Not defined, except the 7-day session (ADR-002).
+  // SCRUM-49 (while the account is active, deleted on request); ADR-002 and SCRUM-54 (session).
   {
     title: `${S}.retention.title`,
     blocks: [{ paragraph: `${S}.retention.p1` }, { paragraph: `${S}.retention.p2` }],
   },
-  // ARCH-002 — Deployment candidates (hosting not decided).
-  { title: `${S}.recipients.title`, blocks: [{ paragraph: `${S}.recipients.p1` }] },
-  // NFR — Privacy (erasure, access and portability not available yet).
+  // SCRUM-57 (Vercel, Railway); ADR-014 (Resend); Diango (Anthropic).
+  {
+    title: `${S}.recipients.title`,
+    blocks: [
+      { paragraph: `${S}.recipients.p1` },
+      {
+        list: [
+          `${S}.recipients.vercel`,
+          `${S}.recipients.railway`,
+          `${S}.recipients.resend`,
+          `${S}.recipients.anthropic`,
+        ],
+      },
+    ],
+  },
+  // NFR — Privacy; SCRUM-49 (rights exercised by email, no automatic delete button).
   {
     title: `${S}.rights.title`,
     blocks: [{ paragraph: `${S}.rights.p1` }, { paragraph: `${S}.rights.p2` }],

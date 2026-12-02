@@ -38,14 +38,14 @@ function TermsVersion() {
 }
 
 /**
- * Static legal text with the draft warning and the current terms version (SCRUM-47). The text
- * stays readable even when the version cannot be loaded.
+ * Static legal text with the academic project note and the current terms version (SCRUM-47,
+ * SCRUM-49). The text stays readable even when the version cannot be loaded.
  */
 export function LegalDocument({ titleKey, sections }: LegalDocumentProps) {
   const { t } = useTranslation();
   const idPrefix = useId();
   const title = t(titleKey);
-  const draftTitleId = `${idPrefix}-draft`;
+  const noticeTitleId = `${idPrefix}-notice`;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
@@ -54,13 +54,13 @@ export function LegalDocument({ titleKey, sections }: LegalDocumentProps) {
       <TermsVersion />
       <div
         role="note"
-        aria-labelledby={draftTitleId}
+        aria-labelledby={noticeTitleId}
         className="mb-8 rounded-control border-2 border-brand-primary bg-surface-muted p-4 text-base text-text"
       >
-        <p id={draftTitleId} className="mb-1 font-bold">
-          {t('legal.common.draft.title')}
+        <p id={noticeTitleId} className="mb-1 font-bold">
+          {t('legal.common.notice.title')}
         </p>
-        <p>{t('legal.common.draft.body')}</p>
+        <p>{t('legal.common.notice.body')}</p>
       </div>
       {sections.map((section, index) => {
         const headingId = `${idPrefix}-section-${index}`;

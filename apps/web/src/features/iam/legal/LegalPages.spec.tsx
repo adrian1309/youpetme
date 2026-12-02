@@ -13,7 +13,8 @@ import { TERMS_SECTIONS } from './terms-sections';
 import { TermsPage } from './TermsPage';
 
 const VERSION_URL = `${TEST_API_URL}/api/v1/legal/terms-version`;
-const PENDING = /\[Pendiente de definir\]/;
+const PENDING = /\[Pendiente de (definir|validar)\]/;
+const CONTACT = 'adminyoupetme@gmail.com';
 
 function versionFetch(version = '2026-01') {
   return vi.fn().mockResolvedValue(jsonResponse(200, { version }));
@@ -30,8 +31,7 @@ const pages = [
       'Tu cuenta',
       'Tu sesión',
       'Aceptación y versiones',
-      'Funcionalidades aún no disponibles',
-      'Aspectos pendientes de definir',
+      'Titular, contacto y ley aplicable',
     ],
   },
   {
@@ -64,13 +64,13 @@ describe.each(pages)('$name', ({ Page, title, sections }) => {
     await waitFor(() => expect(document.title).toBe(`${title} · YouPetMe`));
   });
 
-  it('warns visibly that the text is a provisional academic draft, not legal advice', () => {
+  it('says in one short note that YouPetMe is an academic project, no longer a draft', () => {
     renderWithProviders(<Page />, { fetch: versionFetch() });
 
-    const notice = screen.getByRole('note', { name: 'Borrador provisional' });
+    const notice = screen.getByRole('note', { name: 'Proyecto académico' });
     expect(notice).toBeVisible();
-    expect(notice).toHaveTextContent(/carácter académico/);
-    expect(notice).toHaveTextContent(/no constituye asesoramiento jurídico/);
+    expect(notice).toHaveTextContent(/Trabajo Fin de Máster \(TFM\)/);
+    expect(screen.queryByText(/borrador/i)).not.toBeInTheDocument();
   });
 
   it('lists its sections as h2 headings, in order', () => {
@@ -80,10 +80,24 @@ describe.each(pages)('$name', ({ Page, title, sections }) => {
     expect(headings).toEqual(sections);
   });
 
-  it('marks what the documentation has not decided yet instead of inventing it', () => {
+  it('has no pending markers left', () => {
     renderWithProviders(<Page />, { fetch: versionFetch() });
 
-    expect(screen.getAllByText(PENDING).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(PENDING)).toEqual([]);
+  });
+
+  it('names the contact address', () => {
+    renderWithProviders(<Page />, { fetch: versionFetch() });
+
+    expect(screen.getAllByText(new RegExp(CONTACT)).length).toBeGreaterThan(0);
+  });
+
+  it('describes the session as sliding with an absolute limit, without fixed figures', () => {
+    renderWithProviders(<Page />, { fetch: versionFetch() });
+
+    const main = screen.getByRole('heading', { level: 1 }).parentElement!;
+    expect(main).not.toHaveTextContent(/7 días/);
+    expect(main).toHaveTextContent(/límite máximo/);
   });
 
   it('shows the version the server records on registration', async () => {
@@ -147,13 +161,79 @@ describe('translation keys', () => {
   });
 });
 
+function sectionNamed(name: string) {
+  return screen.getByRole('heading', { level: 2, name }).closest('section')!;
+}
+
+describe('TermsPage content', () => {
+  it('names the owner, the account deletion channel and the governing law', () => {
+    renderWithProviders(<TermsPage />, { fetch: versionFetch() });
+
+    const section = sectionNamed('Titular, contacto y ley aplicable');
+    expect(section).toHaveTextContent(/Adrián Cristóbal Rangel/);
+    expect(section).toHaveTextContent(CONTACT);
+    expect(section).toHaveTextContent(/baja/);
+    expect(section).toHaveTextContent(/legislación española/);
+    expect(section).toHaveTextContent(/RGPD/);
+  });
+});
+
 describe('PrivacyPage content', () => {
+  it('names the data controller and the contact address', () => {
+    renderWithProviders(<PrivacyPage />, { fetch: versionFetch() });
+
+    const section = sectionNamed('Responsable del tratamiento');
+    expect(section).toHaveTextContent(/Adrián Cristóbal Rangel/);
+    expect(section).toHaveTextContent(/sin ánimo de lucro/);
+    expect(section).toHaveTextContent(CONTACT);
+  });
+
+  it('bases the processing on the contract (GDPR art. 6.1.b), not on consent', () => {
+    renderWithProviders(<PrivacyPage />, { fetch: versionFetch() });
+
+    const section = sectionNamed('Base jurídica');
+    expect(section).toHaveTextContent(/6\.1\.b/);
+    expect(section).toHaveTextContent(/contrato/);
+    expect(section).not.toHaveTextContent(/consentimiento/i);
+  });
+
+  it('keeps data while the account is active and deletes it on request', () => {
+    renderWithProviders(<PrivacyPage />, { fetch: versionFetch() });
+
+    const section = sectionNamed('Cuánto tiempo conservamos tus datos');
+    expect(section).toHaveTextContent(/mientras tu cuenta esté activa/);
+    expect(section).toHaveTextContent(/lo pidas/);
+  });
+
+  it('lists the providers that host or process the data', () => {
+    renderWithProviders(<PrivacyPage />, { fetch: versionFetch() });
+
+    const section = sectionNamed('Quién más puede acceder a tus datos');
+    for (const provider of [/Vercel/, /Railway/, /Resend/, /Anthropic/]) {
+      expect(within(section).getByText(provider)).toBeInTheDocument();
+    }
+  });
+
+  it('lets people exercise their rights by email, without promising a delete button', () => {
+    renderWithProviders(<PrivacyPage />, { fetch: versionFetch() });
+
+    const section = sectionNamed('Tus derechos');
+    expect(section).toHaveTextContent(CONTACT);
+    expect(section).toHaveTextContent(/no tiene un botón/);
+  });
+
+  it('says what Diango and the adoption requests use the data for', () => {
+    renderWithProviders(<PrivacyPage />, { fetch: versionFetch() });
+
+    const section = sectionNamed('Para qué usamos tus datos');
+    expect(section).toHaveTextContent(/Diango/);
+    expect(section).toHaveTextContent(/solicitudes de adopción/);
+  });
+
   it('names the data collected at registration, as documented in TS-IAM-001', () => {
     renderWithProviders(<PrivacyPage />, { fetch: versionFetch() });
 
-    const section = screen
-      .getByRole('heading', { level: 2, name: 'Datos que tratamos al crear tu cuenta' })
-      .closest('section')!;
+    const section = sectionNamed('Datos que tratamos al crear tu cuenta');
     for (const item of [/Nombre y apellidos/, /Correo electrónico/, /Contraseña/, /versión/]) {
       expect(within(section).getByText(item)).toBeInTheDocument();
     }
@@ -163,9 +243,7 @@ describe('PrivacyPage content', () => {
   it('names what is kept in the browser: the session cookie and the Diango welcome mark', () => {
     renderWithProviders(<PrivacyPage />, { fetch: versionFetch() });
 
-    const section = screen
-      .getByRole('heading', { level: 2, name: 'Datos guardados en tu navegador' })
-      .closest('section')!;
+    const section = sectionNamed('Datos guardados en tu navegador');
     expect(section).toHaveTextContent(/HttpOnly/);
     expect(section).toHaveTextContent('youpetme:diango-welcome-seen');
   });
