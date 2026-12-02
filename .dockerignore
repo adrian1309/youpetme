@@ -1,0 +1,24 @@
+# Docker build context: the repository root (apps/api/Dockerfile, SCRUM-57).
+
+# Never put local secrets into an image.
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output are recreated inside the image.
+**/node_modules
+**/dist
+apps/api/src/platform/database/generated
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+**/test-results
+**/playwright-report
+
+# Not needed to build the API.
+.git
+.github
+.claude
+docs
+infra
+**/*.log

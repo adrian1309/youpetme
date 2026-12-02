@@ -14,6 +14,7 @@
     "generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
+    "start:prod": "prisma migrate deploy && node dist/main.js",
     "seed:admin": "nest build && node dist/scripts/seed-admin.js"
   },
   "jest": {
@@ -44,6 +45,7 @@
     "@prisma/client": "7.10.1",
     "@youpetme/contracts": "workspace:*",
     "argon2": "0.45.1",
+    "prisma": "7.10.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "4.6.7"
@@ -61,7 +63,6 @@
     "eslint": "^10.13.0",
     "globals": "^17.13.0",
     "jest": "^30.5.2",
-    "prisma": "7.10.1",
     "supertest": "7.3.1",
     "testcontainers": "12.2.1",
     "ts-jest": "^29.4.15",

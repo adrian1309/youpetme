@@ -6,6 +6,8 @@ export interface AppConfig {
   databaseUrl: string;
   apiPort: number;
   webOrigin: string;
+  /** Proxy hops in front of the API whose X-Forwarded-For is trusted for req.ip (TRUST_PROXY). */
+  trustProxy?: number;
   auth: {
     accessSecret: string;
     refreshSecret: string;
@@ -52,6 +54,8 @@ const MIN_SECRET_LENGTH = 32;
 const PLACEHOLDER_PREFIX = 'change-me';
 const EXAMPLE_TERMS_VERSION = 'example-version-replace-me';
 
+const port = z.coerce.number().int().min(1).max(65535);
+
 const duration = z.string().transform((value, ctx) => {
   try {
     return parseDurationMs(value);
@@ -65,7 +69,11 @@ const envSchema = z
   .object({
     NODE_ENV: z.string().optional(),
     DATABASE_URL: z.string().min(1),
-    API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    // Hosting platforms such as Railway inject PORT; API_PORT is the local development setting.
+    PORT: port.optional(),
+    API_PORT: port.default(3000),
+    // Off unless set: only behind a known proxy may X-Forwarded-For decide the client IP.
+    TRUST_PROXY: z.coerce.number().int().min(0).optional(),
     WEB_ORIGIN: z.string().min(1),
     JWT_ACCESS_SECRET: z.string().min(MIN_SECRET_LENGTH),
     JWT_REFRESH_SECRET: z.string().min(MIN_SECRET_LENGTH),
@@ -185,8 +193,9 @@ export function loadAppConfig(env: Record<string, string | undefined>): AppConfi
   const values = parsed.data;
   return {
     databaseUrl: values.DATABASE_URL,
-    apiPort: values.API_PORT,
+    apiPort: values.PORT ?? values.API_PORT,
     webOrigin: values.WEB_ORIGIN,
+    trustProxy: values.TRUST_PROXY,
     auth: {
       accessSecret: values.JWT_ACCESS_SECRET,
       refreshSecret: values.JWT_REFRESH_SECRET,
