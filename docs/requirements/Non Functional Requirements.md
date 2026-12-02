@@ -23,11 +23,11 @@ This document defines quality attributes and constraints that apply across YouPe
 
 YouPetMe is treated as a real product from a data-protection standpoint, not only as an academic prototype, since it is intended to evolve beyond the TFM.
 
-- **Lawful basis:** account creation and adoption requests rely on user consent. The Terms of Service / Privacy Policy checkbox already present in the Authentication Wireframes must record the acceptance timestamp and the accepted policy version, not only a boolean.
+- **Lawful basis:** account creation and adoption requests rely on the performance of a contract or on pre-contractual measures taken at the data subject's request (GDPR Art. 6.1.b), not on consent. The Terms of Service / Privacy Policy checkbox in the Authentication Wireframes records the acceptance of the Terms and of the Privacy Policy, with the acceptance timestamp and the accepted policy version (`termsAcceptedAt`, `termsVersion`), not only a boolean.
 - **Data minimization:** only data required for the current step is requested (already applied to registration — phone, address, housing type, etc. belong to a later profile step, not registration).
 - **Right to erasure:** deleting an account (the existing `DELETED` `User Status` in the Domain Model) must result in an actual purge of personal data, not only a status flag. This is a concrete use case to define for IAM before it is considered complete, not a future aspiration.
 - **Right to access / data portability:** users should be able to request an export of their personal data. This is not required for the MVP visual prototype and does not block it, but should be scoped as a use case before a real launch.
-- **Records of processing:** what personal data is collected, why, and how long it is retained should be documented per data category as the domain model grows (this document, plus Domain Model, are the natural home for it).
+- **Records of processing:** what personal data is collected, why, and how long it is retained should be documented per data category as the domain model grows (this document, plus Domain Model, are the natural home for it). The processors in use (hosting, email and AI providers) are listed in the Privacy Policy (`/privacy`) and in ADR-018.
 - Guest AI matching interactions are not persisted on the server (see Requirements Overview — Access Model); the only thing kept is the adopter profile in the guest's own browser (localStorage), under their control. This limits privacy exposure for unauthenticated usage by design and reduces the surface this requirement needs to cover.
 - The AI Assistant (Diango) does not persist conversation history beyond the current session for the MVP (see ADR-011). A future persistent, cross-session memory for Diango is explicitly deferred until its own retention and right-to-erasure design is reviewed against these principles — it must not be implemented as a side effect of another feature.
 
@@ -55,7 +55,7 @@ Techniques such as image lazy-loading and blurred placeholders, hover-based pref
 
 ## Availability and reliability
 
-- No formal uptime target is defined for the MVP; this is an academic prototype, not a production service with an SLA. **Open decision:** revisit if/when the project moves beyond the TFM.
+- No formal uptime target is defined for the MVP; this is an academic prototype, not a production service with an SLA. **Open decision:** revisit if/when the project moves beyond the TFM. The MVP is deployed as described in ADR-018, on a single API instance and without a guaranteed backup policy.
 - Adoption request submission must not silently fail: if the request cannot be completed, the user must see a clear error state and retain their entered data (consistent with the Design System's error-state guidance).
 
 ## Scalability
@@ -98,6 +98,7 @@ Until the remaining items are resolved, implementation must follow the principle
 
 - ADR-002 — Authentication Strategy
 - ADR-012 — Security Approach
+- ADR-018 — Deployment
 - ARCH-001 — Architecture Foundation
 - ARCH-002 — Application Stack
 - Requirements Overview — Access Model

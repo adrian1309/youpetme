@@ -33,6 +33,7 @@ Define a pragmatic, typed and testable stack for the YouPetMe web client and API
 | End-to-end tests | Playwright | Critical user journeys across supported browsers. |
 | Transactional email | Resend (behind an `EmailSender` port) | Password-reset and other transactional emails; console/in-memory adapters in dev/test. See ADR-014. |
 | AI provider | Anthropic SDK (`@anthropic-ai/sdk`) behind an `AIProvider` port | Diango and AI Matching call the model through the port. In the MVP the adapter uses `claude-haiku-5-5`; a fake adapter serves development and tests and is forbidden in production. See ADR-010 and ADR-011. |
+| Deployment | Vercel (web), Railway (API and PostgreSQL), Resend (email), Cloudflare (DNS) | Single API instance; Railway configured from its dashboard. See ADR-018. |
 | Formatting and linting | Prettier + ESLint + EditorConfig | Consistent, automated quality baseline. |
 
 ## Web application
@@ -122,7 +123,7 @@ Animal photos (and any future media, such as shelter or store images) are stored
 **MVP status:** for the MVP, animal photos are not uploaded. The ADMIN enters the https URL of an image that is already hosted elsewhere (1 to 5 per animal; the web form sends one), and the API validates and stores only that URL. The upload flow described below (signed upload URLs, SeaweedFS locally per ADR-015) is deferred, not cancelled; when it is implemented, the stored value becomes an object storage reference and the domain does not change.
 
 - **Local development:** SeaweedFS running in Docker, alongside PostgreSQL, orchestrated through `infra/docker` (ADR-015). It replaces MinIO, whose community edition is no longer maintained; SeaweedFS must first pass the presigned-upload verification described in ADR-015.
-- **Deployed environments:** a managed S3-compatible provider (for example AWS S3 or Cloudflare R2). The exact provider is an infrastructure/deployment decision and may be finalized in a dedicated ADR when deployment is addressed.
+- **Deployed environments:** the MVP deployment (ADR-018) uses no object storage, because animal photos are external https URLs. When uploads are implemented, a managed S3-compatible provider (for example AWS S3 or Cloudflare R2) is expected, and the choice will be recorded then.
 - **Domain boundary:** the `Animal` entity stores photo references only (in the MVP, external https URLs; later, object keys or URLs from object storage). It has no knowledge of the storage provider, upload mechanism or bucket configuration — those belong to infrastructure, consistent with the hexagonal boundary already defined for persistence.
 - **Upload flow:** the API issues short-lived, signed upload URLs. The web client uploads the binary directly to object storage; the raw file is not proxied through NestJS. The API only receives and validates the resulting object reference before associating it with the `Animal` record.
 - **Delivery:** images are served either directly from the object storage provider or through a CDN in front of it. This is not required for the MVP and can be introduced later without changing the domain model.
@@ -187,17 +188,17 @@ The MVP will not initially introduce:
 - Server-side rendering.
 - A component library with a paid dependency.
 - A separate backend-for-frontend service.
-- A finalized production object storage provider (deferred to a deployment-focused ADR).
+- A finalized production object storage provider. The MVP deployment (ADR-018) uses none; the choice stays deferred until photo uploads are implemented.
 - LangChain (or a similar LLM-orchestration framework). AI features (AI Matching's structured extraction, AI Assistant/Diango) call the Anthropic SDK directly, wrapped behind an application-level port (e.g. `AIProvider`), the same hexagonal pattern already used for persistence (`UserRepository`/`PrismaUserRepository`) and media storage. LangChain's main value — RAG/vector-store integrations and multi-provider abstraction — is not needed: this project does not use RAG (see ADR-010) and has no documented need to support multiple AI providers. Revisit only if one of those needs materializes for real.
 - Gradio (or a similar Python-based ML demo UI framework) for Diango's chat interface. It is a separate Python runtime and application shell, incompatible with the project's React + TypeScript web client (ADR-007) and monorepo (no Python elsewhere in the stack), and does not give the level of control needed for Diango's custom mascot identity (tail-wagging animation, speech bubbles, welcome trigger — Design System, ADR-011). Diango's interface is a React component calling the API's `AIProvider` port, like the rest of the AI-assisted UI.
 - A multi-agent architecture (e.g. LangGraph, CrewAI, AutoGen-style orchestration of several specialized, collaborating agents) for AI Matching or the AI Assistant. Both are adequately served by a single agent with tool use (Diango, ADR-011) or a simple sequential step chain (AI Matching, ADR-010); neither has genuinely independent sub-tasks or distinct domains of reasoning that would justify coordinating multiple agents, and doing so would add latency, cost and failure surface without a corresponding benefit. Revisit only if a single agent with an extended toolset genuinely proves insufficient in practice, and prefer extending that agent's tools before introducing multi-agent orchestration.
-- Terraform (or another Infrastructure-as-Code tool). The deployment candidates noted above (Vercel, Railway/Render) are PaaS platforms configured through their own dashboard/CLI, not raw cloud resources (VMs, networking, IAM) that IaC exists to manage repeatably; adopting Terraform for them would add a tool without a corresponding need. The one plausible use — declaring the Cloudflare R2 bucket and its access policy as code — is not justified for a single-developer TFM where a one-time manual setup carries little of the risk IaC mitigates for teams. Revisit only if deployment moves to a full cloud provider (AWS/GCP/Azure) or infrastructure needs to be reproduced across multiple environments repeatably.
+- Terraform (or another Infrastructure-as-Code tool). The deployment platforms chosen in ADR-018 (Vercel, Railway) are PaaS platforms configured through their own dashboard/CLI, not raw cloud resources (VMs, networking, IAM) that IaC exists to manage repeatably; adopting Terraform for them would add a tool without a corresponding need. The one plausible use — declaring the Cloudflare R2 bucket and its access policy as code — is not justified for a single-developer TFM where a one-time manual setup carries little of the risk IaC mitigates for teams. Revisit only if deployment moves to a full cloud provider (AWS/GCP/Azure) or infrastructure needs to be reproduced across multiple environments repeatably.
 
 These may be reconsidered only when a concrete product or operational need arises.
 
-### Deployment candidates (informal, not yet decided)
+### Deployment
 
-No deployment/hosting decision has been made; this is a working note of candidates to evaluate when that dedicated ADR is written, not a commitment. Current leaning, given the project is a single-developer TFM and favours low setup friction over infrastructure flexibility: **Vercel** for `apps/web` (React/Vite SPA), **Railway** or **Render** for `apps/api` and managed PostgreSQL (both integrate well with the existing Docker-based local setup), and **Cloudflare R2** for the S3-compatible object storage already decided above. A full cloud provider (AWS/GCP/Azure) remains an option but was not favoured for this project's scope, given the added setup and operational complexity relative to the alternatives above. This note may be revised freely; it does not require an ADR to change until deployment is actually addressed. Before adopting any of Vercel, Railway/Render or Cloudflare, the author intends to learn how each one works rather than adopting them blindly.
+The MVP is deployed on Vercel (`apps/web`), Railway (`apps/api` as a Docker image, and managed PostgreSQL), Resend (email) and Cloudflare (registrar and DNS). The decision, the configuration and its limitations are recorded in ADR-018 — Deployment. Cloudflare R2 remains the candidate for object storage if photo uploads are implemented later.
 
 ## References
 
@@ -207,6 +208,7 @@ No deployment/hosting decision has been made; this is a working note of candidat
 - ADR-009 — Styling and Accessible Component Foundation
 - ADR-014 — Transactional Email Delivery
 - ADR-015 — Local Object Storage for Development
+- ADR-018 — Deployment
 - TS-ANIMALS-001 — Animal Catalogue
 - ADR-010 — AI Matching Approach
 - ADR-011 — AI Assistant (Diango)

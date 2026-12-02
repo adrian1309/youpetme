@@ -81,13 +81,12 @@ La política concreta de longitud y complejidad de contraseña deberá estar cen
     "hasSeenWelcome": false
   },
   "authentication": {
-    "accessToken": "<access-token>",
-    "refreshToken": "<refresh-token>"
+    "accessToken": "<access-token>"
   }
 }
 ```
 
-La entrega y almacenamiento de tokens deberá ajustarse a ADR-002. Los secretos, hashes y datos internos de sesión nunca se incluirán en la respuesta.
+La entrega y almacenamiento de tokens se ajusta a ADR-002: el cuerpo de la respuesta solo incluye el access token, y el refresh token se entrega únicamente en la cookie `refresh_token` (`HttpOnly`, `Path=/api/v1/auth`). Los secretos, hashes y datos internos de sesión nunca se incluirán en la respuesta.
 
 `user.role` (`USER` o `ADMIN`) y `user.hasSeenWelcome` (booleano) forman parte de las respuestas de registro, login y refresh. Solo sirven a la web para decidir qué mostrar; la API autoriza siempre (ADR-002).
 
@@ -113,7 +112,7 @@ Representa la identidad y las credenciales de una cuenta.
 | `status` | Estado de la cuenta. Para un registro completado en el MVP: `ACTIVE`. |
 | `createdAt`, `updatedAt` | Marcas temporales de auditoría. |
 
-El algoritmo, los parámetros y la estrategia de hashing quedan pendientes de la decisión formal de ADR-002; la implementación deberá usar una abstracción de hashing para no acoplar el caso de uso a una librería concreta.
+El algoritmo y sus parámetros los fija ADR-002 (Argon2id); la implementación usa una abstracción de hashing para no acoplar el caso de uso a una librería concreta.
 
 ### `UserProfile`
 
