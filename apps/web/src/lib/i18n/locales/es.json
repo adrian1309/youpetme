@@ -260,9 +260,9 @@
   },
   "legal": {
     "common": {
-      "draft": {
-        "title": "Borrador provisional",
-        "body": "Este texto es un borrador de carácter académico, elaborado como parte de un Trabajo Fin de Máster (TFM). No es un texto legal definitivo, no constituye asesoramiento jurídico y está pendiente de validación."
+      "notice": {
+        "title": "Proyecto académico",
+        "body": "YouPetMe es un proyecto académico sin ánimo de lucro, desarrollado como Trabajo Fin de Máster (TFM)."
       },
       "version": {
         "current": "Versión vigente: {{version}}",
@@ -290,23 +290,18 @@
         },
         "session": {
           "title": "Tu sesión",
-          "p1": "Al crear tu cuenta inicias sesión automáticamente. La sesión se mantiene mediante una cookie segura con una validez de 7 días."
+          "p1": "Al crear tu cuenta inicias sesión automáticamente. La sesión se mantiene con una cookie segura: se renueva mientras usas la aplicación, caduca si pasas un tiempo sin usarla y tiene un límite máximo desde que inicias sesión. Después tendrás que volver a iniciar sesión."
         },
         "acceptance": {
           "title": "Aceptación y versiones",
           "p1": "Cuando creas tu cuenta guardamos la fecha y la hora en que aceptas estos textos y la versión vigente en ese momento, que se muestra al principio de esta página.",
           "p2": "Si estos textos cambian, cambiará también su versión."
         },
-        "future": {
-          "title": "Funcionalidades aún no disponibles",
-          "p1": "Otras funciones de YouPetMe, como las solicitudes de adopción o las recomendaciones con inteligencia artificial, todavía no están disponibles. Cuando lo estén, estos términos se actualizarán y tendrán una nueva versión."
-        },
-        "pending": {
-          "title": "Aspectos pendientes de definir",
-          "p1": "Este borrador aún no define los siguientes aspectos:",
-          "owner": "Titular del servicio y datos de contacto: [Pendiente de definir].",
-          "closing": "Cómo dar de baja tu cuenta: [Pendiente de definir].",
-          "law": "Legislación aplicable: [Pendiente de definir]."
+        "contact": {
+          "title": "Titular, contacto y ley aplicable",
+          "owner": "Titular: Adrián Cristóbal Rangel, como parte de un Trabajo Fin de Máster (TFM), un proyecto académico sin ánimo de lucro. Contacto: adminyoupetme@gmail.com.",
+          "closing": "Baja de la cuenta: escribe a adminyoupetme@gmail.com y borraremos tu cuenta y tus datos. Por ahora la plataforma no tiene un botón para darte de baja.",
+          "law": "Estos términos se rigen por la legislación española y el Reglamento General de Protección de Datos (RGPD)."
         }
       }
     },
@@ -315,7 +310,7 @@
       "sections": {
         "controller": {
           "title": "Responsable del tratamiento",
-          "p1": "Responsable del tratamiento y datos de contacto: [Pendiente de definir]."
+          "p1": "El responsable del tratamiento es Adrián Cristóbal Rangel, que desarrolla YouPetMe como Trabajo Fin de Máster (TFM), un proyecto académico sin ánimo de lucro. Contacto: adminyoupetme@gmail.com."
         },
         "data": {
           "title": "Datos que tratamos al crear tu cuenta",
@@ -329,7 +324,7 @@
         },
         "session": {
           "title": "Datos de sesión",
-          "p1": "Al crear tu cuenta se abre una sesión asociada a ella, con una caducidad de 7 días. Del token que mantiene la sesión solo guardamos su hash.",
+          "p1": "Al crear tu cuenta se abre una sesión asociada a ella. La sesión se renueva mientras usas la aplicación, caduca si pasas un tiempo sin usarla y tiene un límite máximo desde que inicias sesión. Del token que mantiene la sesión solo guardamos su hash.",
           "p2": "El token de acceso no se guarda en nuestros sistemas: solo existe en la memoria de tu navegador mientras usas la aplicación."
         },
         "browser": {
@@ -342,11 +337,13 @@
           "title": "Para qué usamos tus datos",
           "account": "Crear y gestionar tu cuenta.",
           "session": "Mantener tu sesión iniciada.",
-          "acceptance": "Dejar constancia de que aceptaste estos textos y de qué versión aceptaste."
+          "acceptance": "Dejar constancia de que aceptaste estos textos y de qué versión aceptaste.",
+          "adoption": "Gestionar las solicitudes de adopción que envías.",
+          "diango": "Responder a los mensajes que escribes a Diango, el asistente de YouPetMe."
         },
         "basis": {
           "title": "Base jurídica",
-          "p1": "Según la documentación actual del proyecto, el tratamiento se basa en tu consentimiento, que das al marcar la casilla de aceptación al crear tu cuenta. [Pendiente de validar]."
+          "p1": "Tratamos tus datos porque son necesarios para darte el servicio que pides al crear tu cuenta: la ejecución de un contrato o la aplicación de medidas precontractuales a petición tuya (artículo 6.1.b del RGPD). Al marcar la casilla al crear tu cuenta aceptas estos textos."
         },
         "minimization": {
           "title": "Solo los datos necesarios",
@@ -354,17 +351,21 @@
         },
         "retention": {
           "title": "Cuánto tiempo conservamos tus datos",
-          "p1": "Plazo de conservación de los datos de la cuenta: [Pendiente de definir].",
-          "p2": "La sesión caduca a los 7 días."
+          "p1": "Conservamos tus datos mientras tu cuenta esté activa, y los borramos cuando lo pidas.",
+          "p2": "La sesión caduca si pasas un tiempo sin usar la aplicación y, en cualquier caso, al llegar a su límite máximo."
         },
         "recipients": {
           "title": "Quién más puede acceder a tus datos",
-          "p1": "Proveedores que alojan o tratan los datos por cuenta de YouPetMe: [Pendiente de definir]. El alojamiento de la plataforma aún no está decidido."
+          "p1": "Estos proveedores alojan o tratan datos por cuenta de YouPetMe:",
+          "vercel": "Vercel: aloja la web.",
+          "railway": "Railway: aloja la API y la base de datos.",
+          "resend": "Resend: envía los correos electrónicos.",
+          "anthropic": "Anthropic: procesa los mensajes que escribes a Diango, el asistente de YouPetMe, para generar sus respuestas."
         },
         "rights": {
           "title": "Tus derechos",
           "p1": "La normativa de protección de datos (RGPD) te reconoce los derechos de acceso, rectificación, supresión, limitación del tratamiento, oposición y portabilidad.",
-          "p2": "Por ahora la plataforma no ofrece una función para ejercerlos. Canal para ejercerlos: [Pendiente de definir]."
+          "p2": "Para ejercerlos, o para borrar tu cuenta, escribe a adminyoupetme@gmail.com. Por ahora la plataforma no tiene un botón para hacerlo de forma automática."
         },
         "security": {
           "title": "Cómo protegemos tus datos",
