@@ -134,6 +134,8 @@ The expiry of the session, including its absolute lifetime, is checked before re
 
 **Consequence for deployment.** `SameSite=Strict` only sends the cookie when the web application and the API are on the same site. The deployment ADR must put both under the same registrable domain, or revisit `SameSite` and the CSRF protection before going live. Locally it works because both run on `localhost`.
 
+ADR-018 places the web application at `https://youpetme.xyz` and the API at `https://api.youpetme.xyz`, under the same registrable domain. `SameSite=Strict` is therefore kept, and the cookie, which has no `Domain` attribute, is bound to the API host.
+
 ## Client-side Refresh Coordination (Web)
 
 Because refresh tokens rotate and reuse revokes the session, two refreshes sent at the same time with the same cookie would revoke the session. The web client therefore:
@@ -255,3 +257,4 @@ Rejected because token revocation and security become more difficult when tokens
 - **2026-11-11:** added the absolute session lifetime (`SESSION_ABSOLUTE_EXPIRATION`, 30 days) to Token Design, Token Lifetimes, Refresh Token Reuse and Access Token Guard, from SCRUM-54.
 - **2026-11-24:** guard coverage extended to logout and password reset, and the password reset rule added to Password Changes, from the implementation of TS-IAM-004.
 - **2026-11-26:** added `OptionalAccessTokenGuard` to Access Token Guard, from the implementation of TS-AI-001.
+- **2026-12-02:** recorded in Cookie and CSRF Policy that ADR-018 places the web application and the API under the same registrable domain, which resolves the consequence for deployment.

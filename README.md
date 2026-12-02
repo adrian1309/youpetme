@@ -4,7 +4,7 @@ YouPetMe is a web-based animal adoption platform that connects potential adopter
 
 ## Project status
 
-The project is currently in the **architecture foundation phase**. Product scope, architecture decisions and the first technical specification have been defined. The monorepo skeleton (workspaces, tooling and CI) is in place, and the first features are implemented: registration, login, logout, password recovery, the animal catalogue, adoption requests, Diango (the AI assistant) and AI Matching.
+The project is currently in the **architecture foundation phase**. Product scope, architecture decisions and the first technical specification have been defined. The monorepo skeleton (workspaces, tooling and CI) is in place, and the first features are implemented: registration, login, logout, password recovery, the animal catalogue, adoption requests, Diango (the AI assistant) and AI Matching. The MVP is deployed in production at https://youpetme.xyz (see ADR-018).
 
 ## Product vision
 
@@ -32,6 +32,7 @@ YouPetMe is designed as a TypeScript monorepo managed with pnpm workspaces and T
 | Architecture | Clean Architecture and Hexagonal Architecture principles |
 | API documentation | OpenAPI and Swagger |
 | Authentication | Short-lived JWT access tokens and rotating refresh tokens |
+| Deployment | Vercel (web), Railway (API and PostgreSQL), Resend (email) and Cloudflare (DNS) |
 
 The API is organised by business module. The modules implemented so far are Identity and Access Management (IAM), Animals, Adoptions and AI (Diango).
 
@@ -91,6 +92,7 @@ The authoritative documents for the current foundation are:
 - ADR-015 — Local Object Storage for Development.
 - ADR-016 — Domain Event Delivery.
 - ADR-017 — API Error Format.
+- ADR-018 — Deployment.
 - TS-IAM-001 — User Registration.
 - TS-ANIMALS-001 — Animal Catalogue.
 - TS-ADOPTION-001 — Adoption Requests.
@@ -141,6 +143,19 @@ Not yet part of the setup: S3-compatible object storage in `infra/docker` (Seawe
 ### Before running anything setup-related
 
 Follow AGENTS.md — When uncertain: do not guess or invent a missing prerequisite, secret, version number, or setup step. If something in this section is unclear, outdated, or not yet confirmed against the real repository, ask the project owner before running a command — especially anything that installs software, generates or overwrites `.env`/secrets, resets a database or volume, or is otherwise hard to undo.
+
+## Production
+
+The MVP is deployed at:
+
+| Service | URL |
+| --- | --- |
+| Web | https://youpetme.xyz |
+| API | https://api.youpetme.xyz/api/v1 (health check: `/api/v1/health`) |
+
+Both platforms deploy automatically on every merge to `main`: Vercel builds `apps/web`, and Railway builds the API image from `apps/api/Dockerfile` once the CI of the commit passes. The API applies the pending database migrations when it starts. Environment variables are set in the platform dashboards and are never committed; the production variables and their rules are listed in ADR-018. The first administrator is created once with `pnpm --filter @youpetme/api seed:admin` (see ADR-018 — First administrator).
+
+Sign-in only works on https://youpetme.xyz, not on `*.vercel.app` URLs. Administrator credentials for reviewers are provided with the project submission, not in this repository.
 
 ## Development workflow
 
