@@ -6,6 +6,7 @@
     },
     "build": {
       "dependsOn": ["^build", "generate"],
+      "env": ["VITE_*"],
       "outputs": ["dist/**"]
     },
     "dev": {

@@ -245,6 +245,37 @@ describe('loadAppConfig', () => {
     });
   });
 
+  describe('deployment (SCRUM-57)', () => {
+    it('listens on PORT, injected by the hosting platform, before API_PORT', () => {
+      expect(loadAppConfig({ ...validEnv, PORT: '8080' }).apiPort).toBe(8080);
+    });
+
+    it('falls back to API_PORT, then to 3000', () => {
+      const withoutPort: Record<string, string | undefined> = { ...validEnv };
+      delete withoutPort.API_PORT;
+
+      expect(loadAppConfig(validEnv).apiPort).toBe(3000);
+      expect(loadAppConfig({ ...validEnv, API_PORT: '4000' }).apiPort).toBe(4000);
+      expect(loadAppConfig(withoutPort).apiPort).toBe(3000);
+    });
+
+    it('rejects an invalid PORT, naming the variable', () => {
+      expect(() => loadAppConfig({ ...validEnv, PORT: 'eighty' })).toThrow('PORT');
+    });
+
+    it('does not trust any proxy unless TRUST_PROXY is set', () => {
+      expect(loadAppConfig(validEnv).trustProxy).toBeUndefined();
+    });
+
+    it('takes the number of trusted proxy hops from TRUST_PROXY', () => {
+      expect(loadAppConfig({ ...validEnv, TRUST_PROXY: '1' }).trustProxy).toBe(1);
+    });
+
+    it.each(['yes', '-1', '1.5'])('rejects TRUST_PROXY=%s, naming the variable', (value) => {
+      expect(() => loadAppConfig({ ...validEnv, TRUST_PROXY: value })).toThrow('TRUST_PROXY');
+    });
+  });
+
   describe('in production', () => {
     const production = {
       ...validEnv,
